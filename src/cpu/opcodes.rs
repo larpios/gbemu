@@ -5,23 +5,23 @@ use crate::*;
 pub type OpcodeOp = fn(&mut Cpu) -> u8;
 
 pub const OPCODES: [OpcodeOp; 256] = [
-// 0,       1,      2,      3,      4,      5,       6,      7,      8,      9,      a,      b,      c,      d,      e,      f,
-    nop_00, ld_01,  ld_02,  inc_03, inc_04, dec_05,  ld_06,  todo,   ld_08,  add_09, ld_0a,  dec_0b, inc_0c, dec_0d, ld_0e,  todo,
-    todo,   ld_11,  ld_12,  inc_13, inc_14, dec_15,  ld_16,  todo,   todo,   todo,   ld_1a,  dec_1b, inc_1c, dec_1d, ld_1e,  todo,
-    todo,   ld_21,  ld_22,  inc_23, inc_24, dec_25,  ld_26,  todo,   todo,   todo,   ld_2a,  dec_2b, inc_2c, dec_2d, ld_2e,  todo,
-    todo,   ld_31,  ld_32,  inc_33, inc_34, dec_35,  ld_36,  todo,   todo,   todo,   ld_3a,  dec_3b, inc_3c, dec_3d, ld_3e,  todo,
-    ld_40,  ld_41,  ld_42,  ld_43,  ld_44,  ld_45,   ld_46,  ld_47,  ld_48,  ld_49,  ld_4a,  ld_4b,  ld_4c,  ld_4d,  ld_4e,  ld_4f,
-    ld_50,  ld_51,  ld_52,  ld_53,  ld_54,  ld_55,   ld_56,  ld_57,  ld_58,  ld_59,  ld_5a,  ld_5b,  ld_5c,  ld_5d,  ld_5e,  ld_5f,
-    ld_60,  ld_61,  ld_62,  ld_63,  ld_64,  ld_65,   ld_66,  ld_67,  ld_68,  ld_69,  ld_6a,  ld_6b,  ld_6c,  ld_6d,  ld_6e,  ld_6f,
-    ld_70,  ld_71,  ld_72,  ld_73,  ld_74,  ld_75,   todo,   ld_77,  ld_78,  ld_79,  ld_7a,  ld_7b,  ld_7c,  ld_7d,  ld_7e,  ld_7f,
-    add_80, add_81, add_82, add_83, add_84, add_85,  add_86, add_87, adc_88, adc_89, adc_8a, adc_8b, adc_8c, adc_8d, adc_8e, adc_8f, 
-    sub_90, sub_91, sub_92, sub_93, sub_94, sub_95,  sub_96, sub_97, sbc_98, sbc_99, sbc_9a, sbc_9b, sbc_9c, sbc_9d, sbc_9e, sbc_9f, 
-    and_a0, and_a1, and_a2, and_a3, and_a4, and_a5,  and_a6, and_a7, xor_a8, xor_a9, xor_aa, xor_ab, xor_ac, xor_ad, xor_ae, xor_af, 
-    or_b0,  or_b1,  or_b2,  or_b3,  or_b4,  or_b5,   or_b6,  or_b7,  cp_b8,  cp_b9,  cp_ba,  cp_bb,  cp_bc,  cp_bd,  cp_be,  cp_bf,  
-    todo,   pop_c1, todo,   todo,   todo,   push_c5, add_c6, todo,   todo,   todo,   todo,   todo,   todo,   todo,   adc_ce, todo,
-    todo,   pop_d1, todo,   todo,   todo,   push_d5, sub_d6, todo,   todo,   todo,   todo,   todo,   todo,   todo,   sbc_de, todo,
-    ld_e0,  pop_e1, ld_e2,  todo,   todo,   push_e5, and_e6, todo,   add_e8, todo,   ld_ea,  todo,   todo,   todo,   xor_ee, todo,
-    ld_f0,  pop_f1, ld_f2,  todo,   todo,   push_f5, or_f6,  todo,   ld_f8,  ld_f9,  ld_fa,  todo,   todo,   todo,   cp_fe,  todo,
+// 0,       1,      2,      3,      4,       5,       6,      7,      8,      9,      a,      b,      c,       d,       e,      f,
+    nop_00, ld_01,  ld_02,  inc_03, inc_04,  dec_05,  ld_06,  todo,   ld_08,  add_09, ld_0a,  dec_0b, inc_0c,  dec_0d,  ld_0e,  todo,
+    todo,   ld_11,  ld_12,  inc_13, inc_14,  dec_15,  ld_16,  todo,   jr_18,  todo,   ld_1a,  dec_1b, inc_1c,  dec_1d,  ld_1e,  todo,
+    jr_20,  ld_21,  ld_22,  inc_23, inc_24,  dec_25,  ld_26,  todo,   jr_28,  todo,   ld_2a,  dec_2b, inc_2c,  dec_2d,  ld_2e,  todo,
+    jr_30,  ld_31,  ld_32,  inc_33, inc_34,  dec_35,  ld_36,  todo,   jr_38,  todo,   ld_3a,  dec_3b, inc_3c,  dec_3d,  ld_3e,  todo,
+    ld_40,  ld_41,  ld_42,  ld_43,  ld_44,   ld_45,   ld_46,  ld_47,  ld_48,  ld_49,  ld_4a,  ld_4b,  ld_4c,   ld_4d,   ld_4e,  ld_4f,
+    ld_50,  ld_51,  ld_52,  ld_53,  ld_54,   ld_55,   ld_56,  ld_57,  ld_58,  ld_59,  ld_5a,  ld_5b,  ld_5c,   ld_5d,   ld_5e,  ld_5f,
+    ld_60,  ld_61,  ld_62,  ld_63,  ld_64,   ld_65,   ld_66,  ld_67,  ld_68,  ld_69,  ld_6a,  ld_6b,  ld_6c,   ld_6d,   ld_6e,  ld_6f,
+    ld_70,  ld_71,  ld_72,  ld_73,  ld_74,   ld_75,   todo,   ld_77,  ld_78,  ld_79,  ld_7a,  ld_7b,  ld_7c,   ld_7d,   ld_7e,  ld_7f,
+    add_80, add_81, add_82, add_83, add_84,  add_85,  add_86, add_87, adc_88, adc_89, adc_8a, adc_8b, adc_8c,  adc_8d,  adc_8e, adc_8f, 
+    sub_90, sub_91, sub_92, sub_93, sub_94,  sub_95,  sub_96, sub_97, sbc_98, sbc_99, sbc_9a, sbc_9b, sbc_9c,  sbc_9d,  sbc_9e, sbc_9f, 
+    and_a0, and_a1, and_a2, and_a3, and_a4,  and_a5,  and_a6, and_a7, xor_a8, xor_a9, xor_aa, xor_ab, xor_ac,  xor_ad,  xor_ae, xor_af, 
+    or_b0,  or_b1,  or_b2,  or_b3,  or_b4,   or_b5,   or_b6,  or_b7,  cp_b8,  cp_b9,  cp_ba,  cp_bb,  cp_bc,   cp_bd,   cp_be,  cp_bf,  
+    ret_c0, pop_c1, jp_c2,  jp_c3,  call_c4, push_c5, add_c6, rst_c7, ret_c8, ret_c9, jp_ca,  todo,   call_cc, call_cd, adc_ce, rst_cf,
+    ret_d0, pop_d1, jp_d2,  todo,   call_d4, push_d5, sub_d6, rst_d7, ret_d8, todo,   jp_da,  todo,   call_dc, todo,    sbc_de, rst_df,
+    ld_e0,  pop_e1, ld_e2,  todo,   todo,    push_e5, and_e6, rst_e7, add_e8, jp_e9,  ld_ea,  todo,   todo,    todo,    xor_ee, rst_ef,
+    ld_f0,  pop_f1, ld_f2,  todo,   todo,    push_f5, or_f6,  rst_f7, ld_f8,  ld_f9,  ld_fa,  todo,   todo,    todo,    cp_fe,  rst_ff,
 ];
 
 pub fn execute(cpu: &mut Cpu) -> u8 {
@@ -112,7 +112,7 @@ fn_and!(and_e6, u8, 2);
 fn_or!(or_f6, u8, 2);
 
 fn_add!(add_e8, r16: Reg16::SP, i8, 4);
-                              
+
 fn_adc!(adc_ce, u8, 2);
 fn_sbc!(sbc_de, u8, 2);
 fn_xor!(xor_ee, u8, 2);
@@ -274,6 +274,40 @@ fn_push!(push_c5, Reg16::BC, 4);
 fn_push!(push_d5, Reg16::DE, 4);
 fn_push!(push_e5, Reg16::HL, 4);
 fn_push!(push_f5, Reg16::AF, 4);
+
+fn_jp!(jp_c2, if not Flag::Z, u16, 4, 3);
+fn_jp!(jp_c3, u16, 4);
+fn_jp!(jp_d2, if not Flag::C, u16, 4, 3);
+fn_jp!(jp_ca, if Flag::Z, u16, 4, 3);
+fn_jp!(jp_da, if Flag::C, u16, 4, 3);
+fn_jp!(jp_e9, r16: Reg16::HL, 1);
+
+fn_jr!(jr_20, if not Flag::Z, i8, 3, 2);
+fn_jr!(jr_30, if not Flag::C, i8, 3, 2);
+fn_jr!(jr_18, i8, 3);
+fn_jr!(jr_28, if Flag::Z, i8, 3, 2);
+fn_jr!(jr_38, if Flag::C, i8, 3, 2);
+
+fn_call!(call_c4, if not Flag::Z, u16, 6, 3);
+fn_call!(call_d4, if not Flag::C, u16, 6, 3);
+fn_call!(call_cc, if Flag::Z, u16, 6, 3);
+fn_call!(call_dc, if Flag::C, u16, 6, 3);
+fn_call!(call_cd, u16, 6);
+
+fn_ret!(ret_c0, if not Flag::Z, 5, 2);
+fn_ret!(ret_d0, if not Flag::C, 5, 2);
+fn_ret!(ret_c8, if Flag::Z, 5, 2);
+fn_ret!(ret_d8, if Flag::C, 5, 2);
+fn_ret!(ret_c9, 4);
+
+fn_rst!(rst_c7, 0x0000, 4);
+fn_rst!(rst_cf, 0x0008, 4);
+fn_rst!(rst_d7, 0x0010, 4);
+fn_rst!(rst_df, 0x0018, 4);
+fn_rst!(rst_e7, 0x0020, 4);
+fn_rst!(rst_ef, 0x0028, 4);
+fn_rst!(rst_f7, 0x0030, 4);
+fn_rst!(rst_ff, 0x0038, 4);
 
 #[macro_use]
 mod macros {
@@ -680,5 +714,195 @@ mod macros {
                 $cycle
             }
         };
+    }
+
+    #[macro_export]
+    macro_rules! fn_jp {
+        ($name:ident, if $flag:expr, u16, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                let f = cpu.get_flag($flag);
+                if f {
+                    cpu.set_pc(addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+
+        ($name:ident, if not $flag:expr, u16, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                let f = cpu.get_flag($flag);
+                if !f {
+                    cpu.set_pc(addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+
+        ($name:ident, r16: $reg:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.read_r16($reg);
+                cpu.set_pc(addr);
+                $cycle
+            }
+        };
+
+        ($name:ident, u16, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                cpu.set_pc(addr);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_jr {
+        ($name:ident, if $flag:expr, i8, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let offset = cpu.fetch() as i8 as u16;
+                let f = cpu.get_flag($flag);
+                if f {
+                    let new_addr = cpu.get_pc().wrapping_add(offset);
+                    cpu.set_pc(new_addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+        ($name:ident, if not $flag:expr, i8, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let offset = cpu.fetch() as i8 as u16;
+                let f = cpu.get_flag($flag);
+                if !f {
+                    let new_addr = cpu.get_pc().wrapping_add(offset);
+                    cpu.set_pc(new_addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+
+        ($name:ident, i8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let offset = cpu.fetch() as i8 as u16;
+                let new_addr = cpu.get_pc().wrapping_add(offset);
+                cpu.set_pc(new_addr);
+                $cycle
+            }
+        };
+    }
+    #[macro_export]
+    macro_rules! fn_call {
+        ($name:ident, if $flag:expr, u16, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                let f = cpu.get_flag($flag);
+                if f {
+                    cpu.push(cpu.get_pc());
+
+                    cpu.set_pc(addr);
+
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+        ($name:ident, if not $flag:expr, u16, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                let f = cpu.get_flag($flag);
+                if !f {
+                    cpu.push(cpu.get_pc());
+
+                    cpu.set_pc(addr);
+
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+            }
+        };
+        ($name:ident, u16, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.fetch_16();
+                cpu.push(cpu.get_pc());
+
+                cpu.set_pc(addr);
+
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_ret {
+        ($name:ident, if $flag:expr, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                // TODO: Do we pop even if the condition is not met anyway?
+                let addr = cpu.pop();
+                let f = cpu.get_flag($flag);
+                if f {
+                    cpu.set_pc(addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+
+            }
+        };
+        ($name:ident, if not $flag:expr, $cycle_true:expr, $cycle_false:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                // TODO: Do we pop even if the condition is not met anyway?
+                let addr = cpu.pop();
+                let f = cpu.get_flag($flag);
+                if !f {
+                    cpu.set_pc(addr);
+                    $cycle_true
+                } else {
+                    $cycle_false
+                }
+
+            }
+        };
+        ($name:ident, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let addr = cpu.pop();
+                cpu.set_pc(addr);
+
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_rst {
+        ($name:ident, $addr: expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                cpu.push(cpu.get_pc());
+                cpu.set_pc($addr);
+
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_impl {
+        ($name:ident, $block:block, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                $block
+
+                $cycle
+            }
+        }
     }
 }

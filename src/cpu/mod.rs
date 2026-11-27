@@ -37,7 +37,7 @@ pub enum Flag {
     C,
 }
 
-pub struct Regs {
+struct Regs {
     a: u8,
     f: u8,
     b: u8,
@@ -322,6 +322,14 @@ impl Cpu {
         self.set_flag(Flag::Z, result2.0 == 0);
 
         self.write_r8(Reg::A, result2.0);
+    }
+
+    pub fn get_pc(&self) -> u16 {
+        self.regs.pc
+    }
+
+    pub fn set_pc(&mut self, val: u16) {
+        self.regs.pc = val;
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {
