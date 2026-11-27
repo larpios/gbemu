@@ -52,3 +52,31 @@ impl ByteOpU8 for u8 {
         (self & 0xF).checked_sub(other & 0xF).is_none()
     }
 }
+
+pub trait BitOp {
+    fn get_bit_at(&self, bit: u8) -> bool;
+    fn set_bit_at(&mut self, bit: u8, set: bool);
+}
+
+macro_rules! impl_bitops {
+    ($T:ty) => {
+        impl BitOp for $T {
+            fn get_bit_at(&self, bit: u8) -> bool {
+                let mask = 0b1 << bit;
+                (self & mask) != 0
+            }
+
+            fn set_bit_at(&mut self, bit: u8, set: bool) {
+                let mask = 0b1 << bit;
+                if set {
+                    *self |= mask;
+                } else {
+                    *self &= !mask;
+                }
+            }
+        }
+    }
+}
+
+impl_bitops!(u8);
+impl_bitops!(u16);

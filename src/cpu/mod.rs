@@ -1,6 +1,6 @@
 pub mod opcodes;
 
-use crate::utils::{ByteOpU8, ByteOpU16};
+use crate::utils::{BitOp, ByteOpU8, ByteOpU16};
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Reg {
@@ -197,7 +197,10 @@ impl Cpu {
     }
 
     pub fn pop(&mut self) -> u16 {
-        assert_ne!(self.regs.sp, 0xFFFE, "Trying to pop when the stack is empty");
+        assert_ne!(
+            self.regs.sp, 0xFFFE,
+            "Trying to pop when the stack is empty"
+        );
         let low = self.read_ram(self.regs.sp);
         let high = self.read_ram(self.regs.sp + 1);
 
@@ -209,7 +212,10 @@ impl Cpu {
     }
 
     pub fn push(&mut self, val: u16) {
-        assert_ne!(self.regs.sp, 0xFF80, "Trying to push when the stack is full");
+        assert_ne!(
+            self.regs.sp, 0xFF80,
+            "Trying to push when the stack is full"
+        );
         self.regs.sp -= 2;
         self.write_ram(self.regs.sp, val.low_byte());
         self.write_ram(self.regs.sp + 1, val.high_byte());
@@ -330,6 +336,90 @@ impl Cpu {
 
     pub fn set_pc(&mut self, val: u16) {
         self.regs.pc = val;
+    }
+
+    pub fn test_bit(&mut self, reg: Reg, idx: u8) {
+        let byte = self.read_r8(reg);
+        let bit = byte.get_bit_at(idx);
+
+        self.set_flag(Flag::Z, !bit);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, true);
+    }
+
+    pub fn write_bit(&mut self, reg: Reg, idx: u8, val: bool) {
+        let mut byte = self.read_r8(reg);
+        byte.set_bit_at(idx, val);
+        self.write_r8(reg, byte);
+    }
+
+    pub fn swap_nibbles(&mut self, reg: Reg) {
+        let val = self.read_r8(reg);
+        let low = val & 0xF;
+        let high = val & 0xF0 >> 4;
+        let res = (low << 4) | high;
+
+        self.write_r8(reg, res);
+        self.set_flag(Flag::Z, res == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+        self.set_flag(Flag::C, false);
+    }
+
+    pub fn rotate_left(&mut self, reg: Reg, carry: bool) {
+        let val = self.read_r8(reg);
+        let new_carry = val.get_bit_at(7);
+        let mut new_val = val.rotate_left(1);
+        if carry {
+            let carry_flag = self.get_flag(Flag::C);
+            new_val.set_bit_at(0, carry_flag);
+        }
+        self.write_r8(reg, new_val);
+        self.set_flag(Flag::C, new_carry);
+        self.set_flag(Flag::Z, new_val == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+    }
+
+    pub fn rotate_right(&mut self, reg: Reg, carry: bool) {
+        let val = self.read_r8(reg);
+        let new_carry = val.get_bit_at(0);
+        let mut new_val = val.rotate_right(1);
+        if carry {
+            let carry_flag = self.get_flag(Flag::C);
+            new_val.set_bit_at(7, carry_flag);
+        }
+        self.write_r8(reg, new_val);
+        self.set_flag(Flag::C, new_carry);
+        self.set_flag(Flag::Z, new_val == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+    }
+
+    pub fn shift_left(&mut self, reg: Reg) {
+        let val = self.read_r8(reg);
+        let new_carry = val.get_bit_at(7);
+        let res = val.unbounded_shl(1);
+        self.write_r8(reg, res);
+        self.set_flag(Flag::Z, res == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+        self.set_flag(Flag::C, new_carry);
+    }
+
+    pub fn shift_right(&mut self, reg: Reg, arith: bool) {
+        let val = self.read_r8(reg);
+        let new_carry = val.get_bit_at(0);
+        let msb = val.get_bit_at(7);
+        let mut res = val.unbounded_shr(1);
+        if arith {
+            res.set_bit_at(7, msb);
+        }
+        self.write_r8(reg, res);
+        self.set_flag(Flag::Z, res == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+        self.set_flag(Flag::C, new_carry);
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {

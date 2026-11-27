@@ -29,6 +29,69 @@ pub fn execute(cpu: &mut Cpu) -> u8 {
     OPCODES[op_idx as usize](cpu)
 }
 
+fn prefix_cb(cpu: &mut Cpu) -> u8 {
+    let cb_index = cpu.fetch();
+    execute_cb(cpu, cb_index)
+}
+
+fn get_cb_reg(op: u8) -> Reg {
+    match op & 0b111 {
+        0 => { Reg::B },
+        1 => { Reg::C },
+        2 => { Reg::D },
+        3 => { Reg::E },
+        4 => { Reg::H },
+        5 => { Reg::L },
+        6 => { Reg::HL },
+        7 => { Reg::A },
+        _ => unreachable!()
+    }
+}
+
+fn execute_cb(cpu: &mut Cpu, op: u8) -> u8 {
+    // 0x00-0x07 -> RLC
+    // 0x08-0x0F -> RRC
+    // 0x10-0x17 -> RL
+    // 0x18-0x1F -> RR
+    // 0x20-0x27 -> SLA
+    // 0x28-0x2F -> SRA
+    // 0x30-0x37 -> SWAP
+    // 0x38-0x3F -> SRL
+    // 0x40-0x7F -> BIT
+    // 0x80-0xBF -> RES
+    // 0xC0-0xFF -> SET
+
+    let cb_reg = get_cb_reg(op);
+    let mut ret = if cb_reg == Reg::HL { 4 } else { 2 };
+    match op {
+        0x00..=0x07 => { cpu.rotate_left(cb_reg, true); },
+        0x08..=0x0F => { cpu.rotate_right(cb_reg, true); },
+        0x10..=0x17 => { cpu.rotate_left(cb_reg, false); },
+        0x18..=0x1F => { cpu.rotate_right(cb_reg, false); },
+        0x20..=0x27 => { cpu.shift_left(cb_reg) },
+        0x28..=0x2F => { cpu.shift_right(cb_reg, true); },
+        0x30..=0x37 => { cpu.swap_nibbles(cb_reg); },
+        0x38..=0x3F => { cpu.shift_right(cb_reg, false); },
+        0x40..=0x7F => { 
+            let target = (op & 0b111000) >> 3;
+            cpu.test_bit(cb_reg, target);
+            if cb_reg == Reg::HL {
+                ret = 3
+            }
+        },
+        0x80..=0xBF => { 
+            let target = (op & 0b111000) >> 3;
+            cpu.write_bit(cb_reg, target, false);
+        },
+        0xC0..=0xFF => { 
+            let target = (op & 0b111000) >> 3;
+            cpu.write_bit(cb_reg, target, true);
+        },
+    }
+    ret
+}
+
+
 fn nop_00(_: &mut Cpu) -> u8 {
     0
 }
@@ -901,7 +964,7 @@ mod macros {
             fn $name(cpu: &mut Cpu) -> u8 {
                 $block
 
-                $cycle
+                    $cycle
             }
         }
     }
