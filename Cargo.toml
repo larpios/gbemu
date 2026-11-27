@@ -1,7 +1,6 @@
-[package]
-name = "gbemu"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-sdl3 = "0.22.1"
+[workspace]
+resolver = "3"
+members = ["core", "desktop", "wasm"]
+default-members = ["desktop"]
+[workspace.dependencies]
+gb_core = { path = "core" }

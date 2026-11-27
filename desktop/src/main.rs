@@ -1,6 +1,6 @@
 use std::{io::Read, time::{Duration, Instant}};
 
-use gbemu::{cpu::Cpu, utils::{SCREEN_HEIGHT, SCREEN_WIDTH}};
+use gb_core::{cpu::Cpu, utils::{SCREEN_HEIGHT, SCREEN_WIDTH}};
 use sdl3::{event::Event, keyboard::Keycode};
 
 const SCALE: u32 = 6;
