@@ -1,6 +1,6 @@
 pub mod opcodes;
 
-use crate::utils::{BitOp, ByteOpU8, ByteOpU16};
+use crate::{bus::Bus, utils::{BitOp, ByteOpU8, ByteOpU16}};
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Reg {
@@ -54,6 +54,7 @@ pub struct Cpu {
     regs: Regs,
     irq_enabled: bool,
     halted: bool,
+    bus: Bus,
 }
 
 impl Cpu {
@@ -73,6 +74,7 @@ impl Cpu {
             },
             irq_enabled: false,
             halted: false,
+            bus: Bus::new(),
         };
 
         static MAGIC_VALUES: [(u16, u8); 19] = [
@@ -485,11 +487,11 @@ impl Cpu {
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {
-        todo!()
+        self.bus.read_ram(addr)
     }
 
-    pub fn write_ram(&self, addr: u16, val: u8) {
-        todo!()
+    pub fn write_ram(&mut self, addr: u16, val: u8) {
+        self.bus.write_ram(addr, val);
     }
 }
 
