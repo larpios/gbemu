@@ -52,9 +52,58 @@ struct Regs {
 
 pub struct Cpu {
     regs: Regs,
+    irq_enabled: bool,
+    halted: bool,
 }
 
 impl Cpu {
+    pub fn new() -> Self {
+        let mut ret = Self {
+            regs: Regs {
+                pc: 0x0100,
+                sp: 0xFFFE,
+                a: 0x01,
+                b: 0x00,
+                c: 0x13,
+                d: 0x00,
+                e: 0xD8,
+                f: 0xB0,
+                h: 0x01,
+                l: 0x4D,
+            },
+            irq_enabled: false,
+            halted: false,
+        };
+
+        static MAGIC_VALUES: [(u16, u8); 19] = [
+            (0xFF10, 0x80),
+            (0xFF11, 0xBF),
+            (0xFF12, 0xF3),
+            (0xFF14, 0xBF),
+            (0xFF16, 0x3F),
+            (0xFF19, 0xBF),
+            (0xFF1A, 0x7F),
+            (0xFF1B, 0xFF),
+            (0xFF1C, 0x9F),
+            (0xFF1E, 0xBF),
+            (0xFF20, 0xFF),
+            (0xFF23, 0xBF),
+            (0xFF24, 0x77),
+            (0xFF25, 0xF3),
+            (0xFF26, 0xF1), // 0xF0 for SGB
+            (0xFF40, 0x91),
+            (0xFF47, 0xFC),
+            (0xFF48, 0xFF),
+            (0xFF49, 0xFF),
+        ];
+
+        for (addr, val) in MAGIC_VALUES {
+            ret.write_ram(addr, val);
+        }
+
+        ret
+    }
+
     pub fn write_r8(&mut self, reg: Reg, val: u8) {
         match reg {
             Reg::A => self.regs.a = val,
@@ -422,11 +471,30 @@ impl Cpu {
         self.set_flag(Flag::C, new_carry);
     }
 
+    pub fn set_irq(&mut self, enabled: bool) {
+        self.irq_enabled = enabled;
+    }
+
+    pub fn set_halted(&mut self, halted: bool) {
+        self.halted = halted;
+    }
+
+    pub fn tick(&mut self) -> bool {
+        let cycles = if self.halted { 1 } else { opcodes::execute(self) };
+        todo!()
+    }
+
     pub fn read_ram(&self, addr: u16) -> u8 {
         todo!()
     }
 
     pub fn write_ram(&self, addr: u16, val: u8) {
         todo!()
+    }
+}
+
+impl Default for Cpu {
+    fn default() -> Self {
+        Self::new()
     }
 }
