@@ -1,11 +1,11 @@
-pub trait ByteOp8 {
+pub trait ByteOpU8 {
     fn merge(&self, other: u8) -> u16;
     fn check_c_carry(&self, other: u8) -> bool;
     fn check_c_borrow(&self, other: u8) -> bool;
     fn check_h_carry(&self, other: u8) -> bool;
     fn check_h_borrow(&self, other: u8) -> bool;
 }
-pub trait ByteOp16 {
+pub trait ByteOpU16 {
     fn high_byte(&self) -> u8;
     fn low_byte(&self) -> u8;
     fn check_c_carry(&self, other: u16) -> bool;
@@ -14,7 +14,7 @@ pub trait ByteOp16 {
     fn check_h_borrow(&self, other: u16) -> bool;
 }
 
-impl ByteOp16 for u16 {
+impl ByteOpU16 for u16 {
     fn high_byte(&self) -> u8 {
         ((*self & 0xFF00) >> 8) as u8
     }
@@ -35,7 +35,7 @@ impl ByteOp16 for u16 {
     }
 }
 
-impl ByteOp8 for u8 {
+impl ByteOpU8 for u8 {
     fn merge(&self, other: u8) -> u16 {
         (*self as u16) << 8 | other as u16
     }

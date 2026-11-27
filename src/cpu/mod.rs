@@ -1,6 +1,6 @@
 pub mod opcodes;
 
-use crate::utils::{ByteOp8, ByteOp16};
+use crate::utils::{ByteOpU8, ByteOpU16};
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Reg {
@@ -27,10 +27,14 @@ pub enum Reg16 {
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Flag {
+    /// Zero
     Z,
+    /// Negative
     N,
+    /// Half-Carry
     H,
-    C
+    /// Carry
+    C,
 }
 
 pub struct Regs {
@@ -131,7 +135,6 @@ impl Cpu {
         self.write_r16(r, dec);
     }
 
-
     pub fn dec_r8(&mut self, r: Reg) {
         let val = self.read_r8(r);
         let dec = val.wrapping_sub(1);
@@ -152,6 +155,15 @@ impl Cpu {
         self.set_flag(Flag::N, true);
         self.set_flag(Flag::Z, inc == 0);
         self.set_flag(Flag::H, set_h);
+    }
+
+    fn get_flag(&self, flag: Flag) -> bool {
+        match flag {
+            Flag::Z => self.regs.f & 0b1000_0000 != 0,
+            Flag::N => self.regs.f & 0b0100_0000 != 0,
+            Flag::H => self.regs.f & 0b0010_0000 != 0,
+            Flag::C => self.regs.f & 0b0001_0000 != 0,
+        }
     }
 
     fn set_flag(&mut self, flag: Flag, enabled: bool) {
@@ -182,6 +194,115 @@ impl Cpu {
         let low = self.fetch();
         let high = self.fetch();
         high.merge(low)
+    }
+
+    pub fn and_a_u8(&mut self, val: u8) {
+        let mut a = self.read_r8(Reg::A);
+        a &= val;
+
+        self.write_r8(Reg::A, a);
+        self.set_flag(Flag::Z, a == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, true);
+        self.set_flag(Flag::C, false);
+    }
+
+    pub fn or_a_u8(&mut self, val: u8) {
+        let mut a = self.read_r8(Reg::A);
+        a |= val;
+
+        self.write_r8(Reg::A, a);
+        self.set_flag(Flag::Z, a == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+        self.set_flag(Flag::C, false);
+    }
+
+    pub fn xor_a_u8(&mut self, val: u8) {
+        let mut a = self.read_r8(Reg::A);
+        a ^= val;
+
+        self.write_r8(Reg::A, a);
+        self.set_flag(Flag::Z, a == 0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, false);
+        self.set_flag(Flag::C, false);
+    }
+
+    pub fn cp_a_u8(&mut self, val: u8) {
+        let a = self.read_r8(Reg::A);
+        let set_h = a.check_h_borrow(val);
+
+        self.set_flag(Flag::Z, a == val);
+        self.set_flag(Flag::N, true);
+        self.set_flag(Flag::H, set_h);
+        self.set_flag(Flag::C, a < val);
+    }
+
+    pub fn add_r16(&mut self, dst_r: Reg16, src_r: Reg16) {
+        let dst = self.read_r16(dst_r);
+        let src = self.read_r16(src_r);
+        let res = dst.overflowing_add(src);
+        let set_h = dst.check_h_carry(src);
+
+        self.write_r16(dst_r, res.0);
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::H, set_h);
+        self.set_flag(Flag::C, res.1);
+    }
+
+    pub fn sub_r16(&mut self, dst_r: Reg16, src_r: Reg16) {
+        let dst = self.read_r16(dst_r);
+        let src = self.read_r16(src_r);
+        let res = dst.overflowing_sub(src);
+        let set_h = dst.check_h_borrow(src);
+
+        self.write_r16(dst_r, res.0);
+        self.set_flag(Flag::N, true);
+        self.set_flag(Flag::H, set_h);
+        self.set_flag(Flag::C, res.1);
+    }
+
+    pub fn add_a_u8(&mut self, val: u8, adc: bool) {
+        let mut carry = 0;
+        if adc && self.get_flag(Flag::C) {
+            carry = 1;
+        }
+        let a = self.read_r8(Reg::A);
+        let result1 = a.overflowing_add(val);
+        let h_check1 = a.check_h_carry(val);
+        let result2 = result1.0.overflowing_add(carry);
+        let h_check2 = result1.0.check_h_carry(carry);
+        let set_h = h_check1 || h_check2;
+        let set_c = result1.1 || result2.1;
+
+        self.set_flag(Flag::N, false);
+        self.set_flag(Flag::Z, result2.0 == 0);
+        self.set_flag(Flag::H, set_h);
+        self.set_flag(Flag::C, set_c);
+
+        self.write_r8(Reg::A, result2.0);
+    }
+
+    pub fn sub_a_u8(&mut self, val: u8, adc: bool) {
+        let mut carry = 0;
+        if adc && self.get_flag(Flag::C) {
+            carry = 1;
+        }
+        let a = self.read_r8(Reg::A);
+        let result1 = a.overflowing_sub(val);
+        let h_check1 = a.check_h_borrow(val);
+        let result2 = result1.0.overflowing_sub(carry);
+        let h_check2 = result1.0.check_h_borrow(carry);
+        let set_h = h_check1 || h_check2;
+        let set_c = result1.1 || result2.1;
+
+        self.set_flag(Flag::N, true);
+        self.set_flag(Flag::C, set_c);
+        self.set_flag(Flag::H, set_h);
+        self.set_flag(Flag::Z, result2.0 == 0);
+
+        self.write_r8(Reg::A, result2.0);
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {

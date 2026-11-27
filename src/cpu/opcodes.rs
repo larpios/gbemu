@@ -5,23 +5,23 @@ use crate::*;
 pub type OpcodeOp = fn(&mut Cpu) -> u8;
 
 pub const OPCODES: [OpcodeOp; 256] = [
-// 0,       1,     2,     3,      4,      5,      6,     7,     8,     9,     a,     b,      c,      d,      e,     f,
-    nop_00, ld_01, ld_02, inc_03, inc_04, dec_05, ld_06, todo,  ld_08, todo,  ld_0a, dec_0b, inc_0c, dec_0d, ld_0e, todo,
-    todo,   ld_11, ld_12, inc_13, inc_14, dec_15, ld_16, todo,  todo,  todo,  ld_1a, dec_1b, inc_1c, dec_1d, ld_1e, todo,
-    todo,   ld_21, ld_22, inc_23, inc_24, dec_25, ld_26, todo,  todo,  todo,  ld_2a, dec_2b, inc_2c, dec_2d, ld_2e, todo,
-    todo,   ld_31, ld_32, inc_33, inc_34, dec_35, ld_36, todo,  todo,  todo,  ld_3a, dec_3b, inc_3c, dec_3d, ld_3e, todo,
-    ld_40,  ld_41, ld_42, ld_43,  ld_44,  ld_45,  ld_46, ld_47, ld_48, ld_49, ld_4a, ld_4b,  ld_4c,  ld_4d,  ld_4e, ld_4f,
-    ld_50,  ld_51, ld_52, ld_53,  ld_54,  ld_55,  ld_56, ld_57, ld_58, ld_59, ld_5a, ld_5b,  ld_5c,  ld_5d,  ld_5e, ld_5f,
-    ld_60,  ld_61, ld_62, ld_63,  ld_64,  ld_65,  ld_66, ld_67, ld_68, ld_69, ld_6a, ld_6b,  ld_6c,  ld_6d,  ld_6e, ld_6f,
-    ld_70,  ld_71, ld_72, ld_73,  ld_74,  ld_75,  todo,  ld_77, ld_78, ld_79, ld_7a, ld_7b,  ld_7c,  ld_7d,  ld_7e, ld_7f,
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo,
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo, 
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo, 
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo,
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo,
-    todo,   todo,  todo,  todo,   todo,   todo,   todo,  todo,  todo,  todo,  todo,  todo,   todo,   todo,   todo,  todo,
-    ld_e0,  todo,  ld_e2, todo,   todo,   todo,   todo,  todo,  todo,  todo,  ld_ea, todo,   todo,   todo,   todo,  todo,
-    ld_f0,  todo,  ld_f2, todo,   todo,   todo,   todo,  todo,  todo,  ld_f9, ld_fa, todo,   todo,   todo,   todo,  todo,
+// 0,       1,      2,      3,      4,      5,      6,      7,      8,      9,      a,      b,      c,      d,      e,      f,
+    nop_00, ld_01,  ld_02,  inc_03, inc_04, dec_05, ld_06,  todo,   ld_08,  add_09, ld_0a,  dec_0b, inc_0c, dec_0d, ld_0e,  todo,
+    todo,   ld_11,  ld_12,  inc_13, inc_14, dec_15, ld_16,  todo,   todo,   todo,   ld_1a,  dec_1b, inc_1c, dec_1d, ld_1e,  todo,
+    todo,   ld_21,  ld_22,  inc_23, inc_24, dec_25, ld_26,  todo,   todo,   todo,   ld_2a,  dec_2b, inc_2c, dec_2d, ld_2e,  todo,
+    todo,   ld_31,  ld_32,  inc_33, inc_34, dec_35, ld_36,  todo,   todo,   todo,   ld_3a,  dec_3b, inc_3c, dec_3d, ld_3e,  todo,
+    ld_40,  ld_41,  ld_42,  ld_43,  ld_44,  ld_45,  ld_46,  ld_47,  ld_48,  ld_49,  ld_4a,  ld_4b,  ld_4c,  ld_4d,  ld_4e,  ld_4f,
+    ld_50,  ld_51,  ld_52,  ld_53,  ld_54,  ld_55,  ld_56,  ld_57,  ld_58,  ld_59,  ld_5a,  ld_5b,  ld_5c,  ld_5d,  ld_5e,  ld_5f,
+    ld_60,  ld_61,  ld_62,  ld_63,  ld_64,  ld_65,  ld_66,  ld_67,  ld_68,  ld_69,  ld_6a,  ld_6b,  ld_6c,  ld_6d,  ld_6e,  ld_6f,
+    ld_70,  ld_71,  ld_72,  ld_73,  ld_74,  ld_75,  todo,   ld_77,  ld_78,  ld_79,  ld_7a,  ld_7b,  ld_7c,  ld_7d,  ld_7e,  ld_7f,
+    add_80, add_81, add_82, add_83, add_84, add_85, add_86, add_87, adc_88, adc_89, adc_8a, adc_8b, adc_8c, adc_8d, adc_8e, adc_8f, 
+    sub_90, sub_91, sub_92, sub_93, sub_94, sub_95, sub_96, sub_97, sbc_98, sbc_99, sbc_9a, sbc_9b, sbc_9c, sbc_9d, sbc_9e, sbc_9f, 
+    and_a0, and_a1, and_a2, and_a3, and_a4, and_a5, and_a6, and_a7, xor_a8, xor_a9, xor_aa, xor_ab, xor_ac, xor_ad, xor_ae, xor_af, 
+    or_b0,  or_b1,  or_b2,  or_b3,  or_b4,  or_b5,  or_b6,  or_b7,  cp_b8,  cp_b9,  cp_ba,  cp_bb,  cp_bc,  cp_bd,  cp_be,  cp_bf,  
+    todo,   todo,   todo,   todo,   todo,   todo,   add_c6, todo,   todo,   todo,   todo,   todo,   todo,   todo,   adc_ce, todo,
+    todo,   todo,   todo,   todo,   todo,   todo,   sub_d6, todo,   todo,   todo,   todo,   todo,   todo,   todo,   sbc_de, todo,
+    ld_e0,  todo,   ld_e2,  todo,   todo,   todo,   and_e6, todo,   add_e8, todo,   ld_ea,  todo,   todo,   todo,   xor_ee, todo,
+    ld_f0,  todo,   ld_f2,  todo,   todo,   todo,   or_f6,  todo,   ld_f8,  ld_f9,  ld_fa,  todo,   todo,   todo,   cp_fe,  todo,
 ];
 
 pub fn execute(cpu: &mut Cpu) -> u8 {
@@ -36,8 +36,91 @@ fn nop_00(_: &mut Cpu) -> u8 {
 fn todo(_: &mut Cpu) -> u8 {
     todo!()
 }
+
+fn_add!(add_09, r16: Reg16::HL, r16: Reg16::BC, 2);
+fn_add!(add_80, r8: Reg::B, 1);
+fn_add!(add_81, r8: Reg::C, 1);
+fn_add!(add_82, r8: Reg::D, 1);
+fn_add!(add_83, r8: Reg::E, 1);
+fn_add!(add_84, r8: Reg::H, 1);
+fn_add!(add_85, r8: Reg::L, 1);
+fn_add!(add_86, r8: Reg::HL, 2);
+fn_add!(add_87, r8: Reg::A, 2);
+fn_adc!(adc_88, r8: Reg::B, 1);
+fn_adc!(adc_89, r8: Reg::C, 1);
+fn_adc!(adc_8a, r8: Reg::D, 1);
+fn_adc!(adc_8b, r8: Reg::E, 1);
+fn_adc!(adc_8c, r8: Reg::H, 1);
+fn_adc!(adc_8d, r8: Reg::L, 1);
+fn_adc!(adc_8e, r8: Reg::HL, 2);
+fn_adc!(adc_8f, r8: Reg::A, 1);
+
+fn_sub!(sub_90, r8: Reg::B, 1);
+fn_sub!(sub_91, r8: Reg::C, 1);
+fn_sub!(sub_92, r8: Reg::D, 1);
+fn_sub!(sub_93, r8: Reg::E, 1);
+fn_sub!(sub_94, r8: Reg::H, 1);
+fn_sub!(sub_95, r8: Reg::L, 1);
+fn_sub!(sub_96, r8: Reg::HL, 2);
+fn_sub!(sub_97, r8: Reg::A, 1);
+fn_sbc!(sbc_98, r8: Reg::B, 1);
+fn_sbc!(sbc_99, r8: Reg::C, 1);
+fn_sbc!(sbc_9a, r8: Reg::D, 1);
+fn_sbc!(sbc_9b, r8: Reg::E, 1);
+fn_sbc!(sbc_9c, r8: Reg::H, 1);
+fn_sbc!(sbc_9d, r8: Reg::L, 1);
+fn_sbc!(sbc_9e, r8: Reg::HL, 1);
+fn_sbc!(sbc_9f, r8: Reg::A, 1);
+
+fn_and!(and_a0, Reg::B, 1);
+fn_and!(and_a1, Reg::C, 1);
+fn_and!(and_a2, Reg::D, 1);
+fn_and!(and_a3, Reg::E, 1);
+fn_and!(and_a4, Reg::H, 1);
+fn_and!(and_a5, Reg::L, 1);
+fn_and!(and_a6, Reg::HL, 2);
+fn_and!(and_a7, Reg::A, 1);
+fn_xor!(xor_a8, Reg::B, 1);
+fn_xor!(xor_a9, Reg::C, 1);
+fn_xor!(xor_aa, Reg::D, 1);
+fn_xor!(xor_ab, Reg::E, 1);
+fn_xor!(xor_ac, Reg::H, 1);
+fn_xor!(xor_ad, Reg::L, 1);
+fn_xor!(xor_ae, Reg::HL, 2);
+fn_xor!(xor_af, Reg::A, 1);
+
+fn_or!(or_b0, Reg::B, 1);
+fn_or!(or_b1, Reg::C, 1);
+fn_or!(or_b2, Reg::D, 1);
+fn_or!(or_b3, Reg::E, 1);
+fn_or!(or_b4, Reg::H, 1);
+fn_or!(or_b5, Reg::L, 1);
+fn_or!(or_b6, Reg::HL, 2);
+fn_or!(or_b7, Reg::A, 1);
+fn_cp!(cp_b8, Reg::B, 1);
+fn_cp!(cp_b9, Reg::C, 1);
+fn_cp!(cp_ba, Reg::D, 1);
+fn_cp!(cp_bb, Reg::E, 1);
+fn_cp!(cp_bc, Reg::H, 1);
+fn_cp!(cp_bd, Reg::L, 1);
+fn_cp!(cp_be, Reg::HL, 2);
+fn_cp!(cp_bf, Reg::A, 1);
+
+fn_add!(add_c6, u8, 2);
+fn_sub!(sub_d6, u8, 2);
+fn_and!(and_e6, u8, 2);
+fn_or!(or_f6, u8, 2);
+
+fn_add!(add_e8, r16: Reg16::SP, i8, 4);
+                              
+fn_adc!(adc_ce, u8, 2);
+fn_sbc!(sbc_de, u8, 2);
+fn_xor!(xor_ee, u8, 2);
+fn_cp!(cp_fe, u8, 2);
+
 fn_ld!(ld_08, (u16), r16: Reg16::SP, 2);
 
+fn_ld!(ld_f8, r16: Reg16::HL, r16: i8+Reg16::SP, 3);
 fn_ld!(ld_f9, r16: Reg16::SP, r16: Reg16::HL, 2);
 fn_ld!(ld_fa, r8: Reg::A, (u16), 4);
 fn_ld!(ld_ea, (u16), r8: Reg::A, 4);
@@ -185,20 +268,15 @@ fn_dec!(dec_3d, r8: Reg::A, 1);
 #[macro_use]
 mod macros {
     #[macro_export]
-    macro_rules! fn_ld_r8_r8 {
-        ($name:ident, $dest:expr, $src:expr, $cycle:expr) => {
+    macro_rules! fn_ld {
+        ($name:ident, r16: $dst:expr, r16: i8+$src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
-                if $dest != $src {
-                    let val = cpu.read_r8($src);
-                    cpu.write_r8($dest, val);
-                }
+                let val = cpu.fetch() as i8 as i16 as u16 + cpu.read_r16($src);
+                cpu.write_r16($dst, val);
+
                 $cycle
             }
         };
-    }
-
-    #[macro_export]
-    macro_rules! fn_ld {
         ($name:ident, (u16), r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
@@ -215,25 +293,25 @@ mod macros {
                 $cycle
             }
         };
-        ($name:ident, r16: $dest:expr, r16: $src:expr, $cycle:expr) => {
+        ($name:ident, r16: $dst:expr, r16: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r16($src);
-                cpu.write_r16($dest, val);
+                cpu.write_r16($dst, val);
                 $cycle
             }
         };
-        ($name:ident, rptr: $dest:expr, r8: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr: $dst:expr, r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val);
                 $cycle
             }
         };
-        ($name:ident, rptr: $dest:expr, r16: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr: $dst:expr, r16: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r16($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val.low_byte());
                 cpu.write_ram(addr + 1, val.high_byte());
                 $cycle
@@ -248,81 +326,81 @@ mod macros {
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, rptr: $src:expr, $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, rptr: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let addr = cpu.read_r16($src);
                 let val = cpu.read_ram(addr);
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, rptr+: $src:expr, $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, rptr+: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let addr = cpu.read_r16($src);
                 let val = cpu.read_ram(addr);
                 cpu.write_r16($src, addr.wrapping_add(1));
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, rptr-: $src:expr, $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, rptr-: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let addr = cpu.read_r16($src);
                 let val = cpu.read_ram(addr);
                 cpu.write_r16($src, addr.wrapping_sub(1));
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
-        ($name:ident, rptr+: $dest:expr, r16: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr+: $dst:expr, r16: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r16($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val.low_byte());
                 cpu.write_ram(addr + 1, val.high_byte());
-                cpu.write_r16($dest, addr.wrapping_add(1));
+                cpu.write_r16($dst, addr.wrapping_add(1));
                 $cycle
             }
         };
-        ($name:ident, rptr-: $dest:expr, r16: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr-: $dst:expr, r16: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r16($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val.low_byte());
                 cpu.write_ram(addr + 1, val.high_byte());
-                cpu.write_r16($dest, addr.wrapping_sub(1));
+                cpu.write_r16($dst, addr.wrapping_sub(1));
                 $cycle
             }
         };
-        ($name:ident, rptr-: $dest:expr, r8: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr-: $dst:expr, r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val);
-                cpu.write_r16($dest, addr.wrapping_sub(1));
+                cpu.write_r16($dst, addr.wrapping_sub(1));
                 $cycle
             }
         };
-        ($name:ident, rptr+: $dest:expr, r8: $src:expr, $cycle:expr) => {
+        ($name:ident, rptr+: $dst:expr, r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
-                let addr = cpu.read_r16($dest);
+                let addr = cpu.read_r16($dst);
                 cpu.write_ram(addr, val);
-                cpu.write_r16($dest, addr.wrapping_add(1));
+                cpu.write_r16($dst, addr.wrapping_add(1));
                 $cycle
             }
         };
-        ($name:ident, r16: $dest:expr, u16, $cycle:expr) => {
+        ($name:ident, r16: $dst:expr, u16, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.fetch_16();
-                cpu.write_r16($dest, val);
+                cpu.write_r16($dst, val);
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, u8, $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, u8, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.fetch();
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
@@ -334,34 +412,206 @@ mod macros {
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, (FF00+u8), $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, (FF00+u8), $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let addr = cpu.fetch() as u16 + 0xFF00;
                 let val = cpu.read_ram(addr);
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
-        ($name:ident, (FF00+$dest:expr), r8: $src:expr, $cycle:expr) => {
+        ($name:ident, (FF00+$dst:expr), r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
-                let addr = cpu.read_r8($dest) as u16 + 0xFF00;
+                let addr = cpu.read_r8($dst) as u16 + 0xFF00;
                 cpu.write_ram(addr, val);
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, (FF00+$src:expr), $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, (FF00+$src:expr), $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let addr = cpu.read_r8($src) as u16 + 0xFF00;
                 let val = cpu.read_ram(addr);
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
                 $cycle
             }
         };
-        ($name:ident, r8: $dest:expr, r8: $src:expr, $cycle:expr) => {
+        ($name:ident, r8: $dst:expr, r8: $src:expr, $cycle:expr) => {
             fn $name(cpu: &mut Cpu) -> u8 {
                 let val = cpu.read_r8($src);
-                cpu.write_r8($dest, val);
+                cpu.write_r8($dst, val);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_and {
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.and_a_u8(val);
+                $cycle
+            }
+        };
+        ($name:ident, $reg:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($reg);
+                cpu.and_a_u8(val);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_xor {
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.xor_a_u8(val);
+                $cycle
+            }
+        };
+        ($name:ident, $reg:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($reg);
+                cpu.xor_a_u8(val);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_or {
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.or_a_u8(val);
+                $cycle
+            }
+        };
+        ($name:ident, $reg:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($reg);
+                cpu.or_a_u8(val);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_add {
+        ($name:ident, r16: $a:expr, r16: $b:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                cpu.add_r16($a, $b);
+                $cycle
+            }
+        };
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.add_a_u8(val, false);
+                $cycle
+            }
+        };
+        ($name:ident, r8: $src:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($src);
+                cpu.add_a_u8(val, false);
+                $cycle
+            }
+        };
+        ($name:ident, r16: $dst:expr, i8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch() as i8 as i16 as u16;
+                let dst_v = cpu.read_r16($dst);
+                let res = dst_v.wrapping_add(val);
+                let set_c = dst_v.low_byte().check_c_carry(val.low_byte());
+                let set_h = dst_v.low_byte().check_h_carry(val.low_byte());
+
+                cpu.write_r16($dst, res);
+                cpu.set_flag(Flag::Z, false);
+                cpu.set_flag(Flag::N, false);
+                cpu.set_flag(Flag::H, set_h);
+                cpu.set_flag(Flag::C, set_c);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_adc {
+        ($name:ident, r8: $src:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($src);
+                cpu.add_a_u8(val, true);
+                $cycle
+            }
+        };
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.add_a_u8(val, true);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_sub {
+        ($name:ident, r16: $a:expr, r16: $b:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                cpu.sub_r16($a, $b);
+                $cycle
+            }
+        };
+        ($name:ident, r8: $src:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($src);
+                cpu.sub_a_u8(val, false);
+                $cycle
+            }
+        };
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.sub_a_u8(val, false);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_sbc {
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.sub_a_u8(val, true);
+                $cycle
+            }
+        };
+        ($name:ident, r8: $src:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($src);
+                cpu.sub_a_u8(val, true);
+                $cycle
+            }
+        };
+    }
+
+    #[macro_export]
+    macro_rules! fn_cp {
+        ($name:ident, u8, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.fetch();
+                cpu.cp_a_u8(val);
+                $cycle
+            }
+        };
+        ($name:ident, $reg:expr, $cycle:expr) => {
+            fn $name(cpu: &mut Cpu) -> u8 {
+                let val = cpu.read_r8($reg);
+                cpu.cp_a_u8(val);
                 $cycle
             }
         };
