@@ -1,3 +1,6 @@
+pub const SCREEN_WIDTH: usize = 160;
+pub const SCREEN_HEIGHT: usize = 144;
+
 pub trait ByteOpU8 {
     fn merge(&self, other: u8) -> u16;
     fn check_c_carry(&self, other: u8) -> bool;

@@ -106,6 +106,10 @@ impl Cpu {
         ret
     }
 
+    pub fn load_rom(&mut self, rom: &[u8]) {
+        unimplemented!();
+    }
+
     pub fn write_r8(&mut self, reg: Reg, val: u8) {
         match reg {
             Reg::A => self.regs.a = val,
