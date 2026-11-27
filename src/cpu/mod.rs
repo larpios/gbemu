@@ -196,6 +196,25 @@ impl Cpu {
         high.merge(low)
     }
 
+    pub fn pop(&mut self) -> u16 {
+        assert_ne!(self.regs.sp, 0xFFFE, "Trying to pop when the stack is empty");
+        let low = self.read_ram(self.regs.sp);
+        let high = self.read_ram(self.regs.sp + 1);
+
+        let val = high.merge(low);
+
+        self.regs.sp += 2;
+
+        val
+    }
+
+    pub fn push(&mut self, val: u16) {
+        assert_ne!(self.regs.sp, 0xFF80, "Trying to push when the stack is full");
+        self.regs.sp -= 2;
+        self.write_ram(self.regs.sp, val.low_byte());
+        self.write_ram(self.regs.sp + 1, val.high_byte());
+    }
+
     pub fn and_a_u8(&mut self, val: u8) {
         let mut a = self.read_r8(Reg::A);
         a &= val;
