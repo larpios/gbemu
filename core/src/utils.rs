@@ -1,3 +1,5 @@
+use std::ops::{AddAssign, SubAssign};
+
 pub const SCREEN_WIDTH: usize = 160;
 pub const SCREEN_HEIGHT: usize = 144;
 
@@ -78,8 +80,113 @@ macro_rules! impl_bitops {
                 }
             }
         }
-    }
+    };
 }
 
 impl_bitops!(u8);
 impl_bitops!(u16);
+
+#[derive(Clone, Copy)]
+pub enum Cycle {
+    Machine(usize),
+    Clock(usize),
+}
+
+impl Cycle {
+    pub fn get_inner_mut(&mut self) -> &mut usize {
+        match self {
+            Self::Machine(cycles) => cycles,
+            Self::Clock(cycles) => cycles,
+        }
+    }
+
+    pub fn get_inner(&self) -> usize {
+        match self {
+            Self::Machine(cycles) => *cycles,
+            Self::Clock(cycles) => *cycles,
+        }
+    }
+
+    pub fn machine(cycles: usize) -> Self {
+        Self::Machine(cycles)
+    }
+
+    pub fn clock(cycles: usize) -> Self {
+        Self::Clock(cycles)
+    }
+
+    pub fn to_clock(&self) -> Self {
+        match self {
+            Self::Machine(..) => self.switch_mode(),
+            Self::Clock(..) => *self,
+        }
+    }
+
+    pub fn as_machine(&self) -> usize {
+        self.to_machine().get_inner()
+    }
+
+    pub fn as_clock(&self) -> usize {
+        self.to_clock().get_inner()
+    }
+
+    pub fn to_machine(&self) -> Self {
+        match self {
+            Self::Machine(..) => *self,
+            Self::Clock(..) => self.switch_mode(),
+        }
+    }
+
+    pub fn is_machine(&self) -> bool {
+        matches!(self, Self::Machine(..))
+    }
+
+    pub fn is_clock(&self) -> bool {
+        matches!(self, Self::Clock(..))
+    }
+
+    pub fn switch_mode(&self) -> Self {
+        match self {
+            Self::Machine(cycles) => Self::Clock(cycles * 4),
+            Self::Clock(cycles) => Self::Machine(cycles / 4),
+        }
+    }
+}
+
+impl AddAssign for Cycle {
+    fn add_assign(&mut self, rhs: Self) {
+        match self {
+            Self::Machine(my) => {
+                *my += rhs.to_machine().get_inner();
+            }
+            Self::Clock(my) => {
+                *my += rhs.to_clock().get_inner();
+            }
+        }
+    }
+}
+
+impl SubAssign for Cycle {
+    fn sub_assign(&mut self, rhs: Self) {
+        match self {
+            Self::Machine(my) => {
+                *my -= rhs.to_machine().get_inner();
+            }
+            Self::Clock(my) => {
+                *my -= rhs.to_clock().get_inner();
+            }
+        }
+    }
+}
+
+impl PartialEq for Cycle {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_clock() == other.as_clock()
+    }
+}
+
+impl PartialOrd for Cycle {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.as_clock().cmp(&other.as_clock()))
+    }
+}

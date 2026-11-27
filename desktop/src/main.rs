@@ -1,6 +1,12 @@
-use std::{io::Read, time::{Duration, Instant}};
+use std::{
+    io::Read,
+    time::{Duration, Instant},
+};
 
-use gb_core::{cpu::Cpu, utils::{SCREEN_HEIGHT, SCREEN_WIDTH}};
+use gb_core::{
+    cpu::Cpu,
+    utils::{SCREEN_HEIGHT, SCREEN_WIDTH},
+};
 use sdl3::{event::Event, keyboard::Keycode};
 
 const SCALE: u32 = 6;
@@ -62,7 +68,7 @@ fn main() {
 
 fn load_rom(path: &str) -> Vec<u8> {
     let mut buffer: Vec<u8> = vec![];
-    
+
     let mut f = std::fs::File::open(path).expect("Error opening ROM file");
     f.read_to_end(&mut buffer).expect("Error loading ROM");
     buffer

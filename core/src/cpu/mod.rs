@@ -1,6 +1,10 @@
 pub mod opcodes;
 
-use crate::{bus::Bus, utils::{BitOp, ByteOpU8, ByteOpU16}};
+use crate::{
+    bus::Bus,
+    ppu::modes::LcdResults,
+    utils::{BitOp, ByteOpU8, ByteOpU16, Cycle},
+};
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Reg {
@@ -486,8 +490,13 @@ impl Cpu {
     }
 
     pub fn tick(&mut self) -> bool {
-        let cycles = if self.halted { 1 } else { opcodes::execute(self) };
-        todo!()
+        let cycles = if self.halted {
+            Cycle::Clock(1)
+        } else {
+            opcodes::execute(self)
+        };
+        let ppu_result = self.bus.update_ppu(cycles);
+        ppu_result.lcd_result == LcdResults::RenderFrame
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {
