@@ -1,6 +1,6 @@
 use crate::{
     cart::{Cart, ROM_START, ROM_STOP},
-    ppu::{Ppu, PpuUpdateResult, VRAM_START, VRAM_STOP},
+    ppu::{LCD_REG_END, LCD_REG_START, Ppu, PpuUpdateResult, VRAM_START, VRAM_STOP},
     utils::Cycle,
 };
 
@@ -31,6 +31,7 @@ impl Bus {
         match addr {
             ROM_START..=ROM_STOP => self.rom.read_cart(addr),
             VRAM_START..=VRAM_STOP => self.ppu.read_vram(addr),
+            LCD_REG_START..=LCD_REG_END => self.ppu.read_lcd_reg(addr),
             _ => {
                 let offset = addr - ROM_STOP - 1;
                 self.ram[offset as usize]
@@ -42,6 +43,7 @@ impl Bus {
         match addr {
             ROM_START..=ROM_STOP => self.rom.write_cart(addr, val),
             VRAM_START..=VRAM_STOP => self.ppu.write_vram(addr, val),
+            LCD_REG_START..=LCD_REG_END => self.ppu.write_lcd_reg(addr, val),
             _ => {
                 let offset = addr - ROM_STOP - 1;
                 self.ram[offset as usize] = val;
