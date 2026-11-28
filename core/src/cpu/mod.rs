@@ -490,13 +490,67 @@ impl Cpu {
     }
 
     pub fn tick(&mut self) -> bool {
+        let mut draw_time = false;
         let cycles = if self.halted {
             Cycle::Clock(1)
         } else {
             opcodes::execute(self)
         };
         let ppu_result = self.bus.update_ppu(cycles);
-        ppu_result.lcd_result == LcdResults::RenderFrame
+        match ppu_result.lcd_result {
+            LcdResults::RenderFrame => {
+                self.enable_irq_type(Interrupt::VBlank, true);
+                draw_time = true;
+            }
+            _ => {}
+        }
+        if let Some(irq) = self.check_irq() {
+            self.trigger_irq(irq);
+        }
+        draw_time
+    }
+
+    pub fn check_irq(&mut self) -> Option<Interrupt> {
+        if !self.irq_enabled && !self.halted {
+            return None;
+        }
+
+        let if_reg = self.read_ram(IF_ADDR);
+        let ie_reg = self.read_ram(IE_ADDR);
+        let irq_flags = if_reg & ie_reg;
+        for (i, irq) in IRQ_PRIORITIES.iter().enumerate() {
+            if irq_flags.get_bit_at(i as u8) {
+                return Some(*irq);
+            }
+        }
+        None
+    }
+
+    pub fn enable_irq_type(&mut self, irq: Interrupt, enabled: bool) {
+        let mut if_reg = self.read_ram(IF_ADDR);
+        match irq {
+            Interrupt::VBlank => if_reg.set_bit_at(0, enabled),
+            Interrupt::Stat => if_reg.set_bit_at(1, enabled),
+            Interrupt::Timer => if_reg.set_bit_at(2, enabled),
+            Interrupt::Serial => if_reg.set_bit_at(3, enabled),
+            Interrupt::Joypad => if_reg.set_bit_at(4, enabled),
+        }
+        self.write_ram(IF_ADDR, if_reg);
+    }
+
+    pub fn trigger_irq(&mut self, irq: Interrupt) {
+        // We always wake up from HALT if there's a waiting interrupt, even if the master control is turned off
+        self.halted = false;
+
+        if self.irq_enabled {
+            self.irq_enabled = false;
+
+            let vector = irq.get_vector();
+            self.push(self.get_pc());
+            self.set_pc(vector);
+
+            self.enable_irq_type(irq, false);
+        }
     }
 
     pub fn read_ram(&self, addr: u16) -> u8 {
@@ -513,3 +567,37 @@ impl Default for Cpu {
         Self::new()
     }
 }
+
+/// Address for Interrupt Flag
+const IF_ADDR: u16 = 0xFF0F;
+/// Address for Interrupt Enable
+const IE_ADDR: u16 = 0xFFFF;
+
+#[derive(Copy, Clone)]
+pub enum Interrupt {
+    VBlank,
+    Stat,
+    Timer,
+    Serial,
+    Joypad,
+}
+
+impl Interrupt {
+    pub fn get_vector(&self) -> u16 {
+        match self {
+            Interrupt::VBlank => 0x0040,
+            Interrupt::Stat => 0x0048,
+            Interrupt::Timer => 0x0050,
+            Interrupt::Serial => 0x0058,
+            Interrupt::Joypad => 0x0060,
+        }
+    }
+}
+
+const IRQ_PRIORITIES: [Interrupt; 5] = [
+    Interrupt::VBlank,
+    Interrupt::Stat,
+    Interrupt::Timer,
+    Interrupt::Serial,
+    Interrupt::Joypad,
+];
